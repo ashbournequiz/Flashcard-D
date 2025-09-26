@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flashcard Flip Game — Words starting with D</title>
+  <style>
+    :root{
+      --bg:#feede9; /* pale pink background */
+      --card:#ffffff;
+      --accent:#9333ea;
+      --muted:#475569;
+      --glass: rgba(0,0,0,0.04)
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial; margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:#111827}
+    .app{width:100%; max-width:960px; padding:28px}
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px}
+    header h1{font-size:20px;margin:0}
+    .controls{display:flex; gap:8px; flex-wrap:wrap}
+    button{background:var(--glass); border:1px solid rgba(0,0,0,0.08); color:inherit; padding:8px 12px; border-radius:10px; cursor:pointer}
+    button.ghost{background:transparent}
+    .layout{display:grid; grid-template-columns: 1fr 320px; gap:20px}
+    @media (max-width:880px){.layout{grid-template-columns:1fr}}
+    .card-wrap{display:flex; align-items:center; justify-content:center; min-height:380px}
+    .card{width:100%; max-width:640px; height:320px; perspective:1200px}
+    .inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.2,.9,.3,1)}
+    .inner.flipped{transform:rotateY(180deg)}
+    .face{position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; display:flex; flex-direction:column; padding:28px; box-shadow:0 6px 20px rgba(0,0,0,0.15); border:1px solid rgba(0,0,0,0.08); background:var(--card)}
+    .back{transform:rotateY(180deg)}
+    .word{font-size:34px; font-weight:700; letter-spacing:-0.02em}
+    .definition{margin-top:12px; font-size:16px; color:var(--muted)}
+    .meta{margin-top:auto; display:flex; gap:8px; align-items:center}
+    .pill{background:rgba(0,0,0,0.05); padding:6px 10px; border-radius:999px; font-size:13px}
+    aside{background:rgba(255,255,255,0.7); border-radius:12px; padding:16px; min-height:320px; box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+    .progress{display:flex; align-items:center; gap:12px}
+    .progress-bar{flex:1; height:10px; background:rgba(0,0,0,0.05); border-radius:999px; overflow:hidden}
+    .progress-bar > i{display:block; height:100%; background:linear-gradient(90deg,var(--accent), #22c55e); width:0%}
+    .list{margin-top:12px; max-height:180px; overflow:auto}
+    .list-item{display:flex; justify-content:space-between; padding:8px 6px; border-bottom:1px solid rgba(0,0,0,0.05); font-size:14px}
+    .tag-known{color:#16a34a}
+    footer{margin-top:18px; display:flex; gap:8px; align-items:center; justify-content:space-between}
+    .small{font-size:13px; color:var(--muted)}
+    .hint{opacity:0.9; font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Flashcard Flip Game — Words starting with <strong>D</strong></h1>
+      <div class="controls">
+        <button id="shuffleBtn">Shuffle</button>
+        <button id="prevBtn">◀ Prev</button>
+        <button id="flipBtn">Flip</button>
+        <button id="nextBtn">Next ▶</button>
+        <button id="markKnownBtn">Mark Known</button>
+        <button id="resetBtn">Reset Progress</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main>
+        <div class="card-wrap">
+          <div class="card" role="application" aria-label="flashcard">
+            <div class="inner" id="inner">
+              <div class="face front">
+                <div class="word" id="word">Data</div>
+                <div class="definition" id="hint">Click or press space to flip the card.</div>
+                <div class="meta">
+                  <div class="pill" id="indexPill">1 / 34</div>
+                  <div class="pill" id="statusPill">Unknown</div>
+                </div>
+              </div>
+              <div class="face back">
+                <div style="font-size:16px; font-weight:600;">Definition</div>
+                <div class="definition" id="definition">Facts and statistics that can be analysed</div>
+                <div class="meta">
+                  <div class="pill" id="sourcePill">Source: User list</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside>
+        <div class="progress">
+          <div style="min-width:80px">Progress</div>
+          <div class="progress-bar" aria-hidden="true"><i id="progFill"></i></div>
+          <div style="min-width:60px; text-align:right" id="progressText">0/34</div>
+        </div>
+
+        <div class="list" id="list"></div>
+
+        <footer>
+          <div class="small">Known: <strong id="knownCount">0</strong></div>
+          <div class="small hint">Use ← / → to navigate, Space or Enter to flip.</div>
+        </footer>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const cards = [
+  {word:"Data", definition:"Facts and statistics that can be analysed"},
+  {word:"Decade", definition:"Ten years."},
+  {word:"Deduce", definition:"To figure something out using logic or clues"},
+  {word:"Define", definition:"Explain the nature of"},
+  {word:"Definite", definition:"Clear and certain."},
+  {word:"Demonstrate", definition:"To show how something works or how to do something."},
+  {word:"Denote", definition:"To show or mean something."},
+  {word:"Deny", definition:"To say something is not true."},
+  {word:"Depress", definition:"To make someone feel sad, or to push something down."},
+  {word:"Derive", definition:"Get something out of something else"},
+  {word:"Design", definition:"To plan how something will look or work"},
+  {word:"Detect", definition:"To find or notice something."},
+  {word:"Deviate", definition:"To move away from what is usual or expected."},
+  {word:"Deviation", definition:"Differing from a fixed value or from what is expected."},
+  {word:"Device", definition:"A tool or piece of equipment."},
+  {word:"Devote", definition:"To give time, effort, or attention to something."},
+  {word:"Differentiate", definition:"To see or show the difference between things."},
+  {word:"Dimension", definition:"A measurement of something (such as height, width, or depth); or an aspect of something"},
+  {word:"Diminish", definition:"To make something smaller or less."},
+  {word:"Discrete", definition:"Separate or different from others; not connected"},
+  {word:"Discriminate", definition:"To treat people unfairly based on differences"},
+  {word:"Displace", definition:"To move something or someone from its usual place."},
+  {word:"Dispose", definition:"To get rid of something."},
+  {word:"Distinct", definition:"Clearly different"},
+  {word:"Distort", definition:"To change something so it is no longer correct."},
+  {word:"Distribution", definition:"The way in which something is spread out (statistically)"},
+  {word:"Diverse", definition:"Different or varied"},
+  {word:"Document", definition:"A paper or file with important information written on it"},
+  {word:"Domain", definition:"A particular area of knowledge or activity"},
+  {word:"Domestic", definition:"Related to home or within a country (not foreign)"},
+  {word:"Dominate", definition:"To have control or power over something or someone"},
+  {word:"Draft", definition:"A first version or rough copy of a document"},
+  {word:"Duration", definition:"The length of time something lasts."},
+  {word:"Dynamic", definition:"Full of energy and change."}
+];
+
+let current = 0;
+let known = new Set();
+
+const inner = document.getElementById("inner");
+const wordEl = document.getElementById("word");
+const defEl = document.getElementById("definition");
+const indexPill = document.getElementById("indexPill");
+const statusPill = document.getElementById("statusPill");
+const progressText = document.getElementById("progressText");
+const progFill = document.getElementById("progFill");
+const knownCount = document.getElementById("knownCount");
+const listEl = document.getElementById("list");
+
+function renderCard(){
+  const card = cards[current];
+  wordEl.textContent = card.word;
+  defEl.textContent = card.definition;
+  indexPill.textContent = `${current+1} / ${cards.length}`;
+  statusPill.textContent = known.has(current) ? "Known" : "Unknown";
+  inner.classList.remove("flipped");
+  renderProgress();
+}
+
+function renderProgress(){
+  progressText.textContent = `${known.size}/${cards.length}`;
+  knownCount.textContent = known.size;
+  progFill.style.width = `${(known.size/cards.length)*100}%`;
+  listEl.innerHTML = cards.map((c,i)=>
+    `<div class="list-item">
+      <span>${c.word}</span>
+      <span class="${known.has(i)?'tag-known':''}">${known.has(i)?"✓":""}</span>
+    </div>`
+  ).join("");
+}
+
+document.getElementById("flipBtn").onclick=()=> inner.classList.toggle("flipped");
+document.getElementById("nextBtn").onclick=()=>{current=(current+1)%cards.length;renderCard()};
+document.getElementById("prevBtn").onclick=()=>{current=(current-1+cards.length)%cards.length;renderCard()};
+document.getElementById("shuffleBtn").onclick=()=>{cards.sort(()=>Math.random()-0.5);current=0;renderCard()};
+document.getElementById("markKnownBtn").onclick=()=>{
+  if(known.has(current)) known.delete(current); else known.add(current);
+  renderCard();
+};
+document.getElementById("resetBtn").onclick=()=>{known.clear();renderCard()};
+document.body.onkeydown=e=>{
+  if(e.code==="Space"||e.code==="Enter"){e.preventDefault();inner.classList.toggle("flipped")}
+  if(e.code==="ArrowRight"){current=(current+1)%cards.length;renderCard()}
+  if(e.code==="ArrowLeft"){current=(current-1+cards.length)%cards.length;renderCard()}
+};
+
+renderCard();
+</script>
+</body>
+</html>
